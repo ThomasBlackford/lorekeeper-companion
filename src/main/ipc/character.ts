@@ -1043,6 +1043,19 @@ export function registerCharacterHandlers(): void {
           changed = true
           break
         }
+        case 'stabilize': {
+          db.prepare("UPDATE character SET death_save_successes=3 WHERE id='local' AND COALESCE(hp_current, 0) <= 0").run()
+          summary = 'You have been stabilised.'
+          changed = true
+          break
+        }
+        case 'drop_concentration': {
+          const row = db.prepare("SELECT concentration_spell_name AS s FROM character WHERE id='local'").get() as { s: string }
+          db.prepare("UPDATE character SET concentration_spell_name='' WHERE id='local'").run()
+          summary = row.s ? `You lost concentration on ${row.s}.` : 'Your concentration ended.'
+          changed = true
+          break
+        }
         case 'roll_request':
         case 'turn':
         case 'handout':

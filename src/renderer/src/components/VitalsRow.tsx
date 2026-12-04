@@ -57,9 +57,21 @@ interface Props {
 
 export function VitalsRow({ character, onChange }: Props) {
   const rolls = useRolls()
+  const initiativeMod = abilityMod(character.dex_score) + character.initiative_bonus
+
+  // Rolled here or typed in from real dice, either way the DM's tracker gets it
+  // (when connected).
   function rollInitiative() {
-    const entry = rolls.rollCheck('Initiative', abilityMod(character.dex_score) + character.initiative_bonus)
+    const entry = rolls.rollCheck('Initiative', initiativeMod, { report: { kind: 'initiative' } })
     onChange({ initiative: entry.total })
+  }
+
+  function typeInitiative(v: number | null) {
+    if (v === character.initiative) return
+    onChange({ initiative: v })
+    if (v != null) {
+      window.api.sync.sendRollResult({ label: 'Initiative', total: v, natural: 0, modifier: initiativeMod, kind: 'initiative' }).catch(() => {})
+    }
   }
 
   return (
@@ -70,7 +82,7 @@ export function VitalsRow({ character, onChange }: Props) {
       <VitalTile
         label="Initiative"
         value={character.initiative}
-        onCommit={(v) => onChange({ initiative: v })}
+        onCommit={typeInitiative}
         onRoll={rollInitiative}
         rollTitle={`Roll d20 + DEX${character.initiative_bonus ? ` ${character.initiative_bonus >= 0 ? '+' : ''}${character.initiative_bonus} bonus` : ''}`}
       />

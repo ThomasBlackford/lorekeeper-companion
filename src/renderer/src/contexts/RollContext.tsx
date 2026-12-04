@@ -19,7 +19,7 @@ export interface RollEntry {
 
 interface CheckOptions {
   // Send the result to the DM (for requested rolls, or if the player opts in).
-  report?: { rollId?: string; dc?: number | null }
+  report?: { rollId?: string; dc?: number | null; kind?: string }
   mode?: RollMode
 }
 
@@ -86,7 +86,8 @@ export function RollProvider({ children }: { children: ReactNode }) {
             total: r.total,
             natural: r.natural,
             modifier,
-            dc: opts.report.dc ?? null
+            dc: opts.report.dc ?? null,
+            kind: opts.report.kind
           })
           .catch(() => {})
       }

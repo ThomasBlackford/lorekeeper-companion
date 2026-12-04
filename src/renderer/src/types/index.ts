@@ -251,4 +251,6 @@ export interface DmEvent {
     | { cmd: 'turn'; state: 'your_turn' | 'up_next'; round: number }
     | { cmd: 'handout'; title: string; text: string; imageDataUrl?: string }
     | { cmd: 'notice'; text: string }
+    | { cmd: 'stabilize' }
+    | { cmd: 'drop_concentration' }
 }

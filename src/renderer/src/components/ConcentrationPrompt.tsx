@@ -28,7 +28,7 @@ export function ConcentrationPrompt({ character, onCharacter }: Props) {
   }
 
   function roll() {
-    const entry = rolls.rollCheck('Concentration save', mod)
+    const entry = rolls.rollCheck('Concentration save', mod, { report: { dc, kind: 'concentration' } })
     setResult({ total: entry.total, pass: entry.total >= dc })
   }
 

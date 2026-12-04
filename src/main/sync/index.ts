@@ -327,6 +327,7 @@ export function sendPartyMessage(text: string): void {
 
 export function sendRollResult(payload: {
   rollId?: string; label: string; total: number; natural: number; modifier: number; dc?: number | null
+  kind?: string // 'initiative' lands on the DM's tracker; 'concentration' answers a save card
 }): void {
   sendRaw({ type: 'roll_result', ...payload })
 }

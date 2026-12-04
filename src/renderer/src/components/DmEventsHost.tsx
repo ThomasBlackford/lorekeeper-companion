@@ -41,6 +41,7 @@ export function DmEventsHost({ character, onCharacter }: Props) {
   const rolls = useRolls()
   const [requests, setRequests] = useState<RollRequest[]>([])
   const [rolled, setRolled] = useState<{ total: number; natural: number } | null>(null)
+  const [typed, setTyped] = useState('')
   const [handout, setHandout] = useState<Extract<DmEvent['cmd'], { cmd: 'handout' }> | null>(null)
   const [turn, setTurn] = useState<{ state: 'your_turn' | 'up_next'; round: number } | null>(null)
   const turnTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -84,12 +85,32 @@ export function DmEventsHost({ character, onCharacter }: Props) {
   function doRoll() {
     if (!current) return
     const mod = modifierFor(character, current)
-    const entry = rolls.rollCheck(current.label, mod, { report: { rollId: current.rollId, dc: current.dc ?? null } })
+    const entry = rolls.rollCheck(current.label, mod, { report: { rollId: current.rollId, dc: current.dc ?? null, kind: current.kind } })
     setRolled({ total: entry.total, natural: entry.natural ?? entry.total })
+    if (current.kind === 'initiative') saveInitiative(entry.total)
+  }
+
+  // For real dice: the total is typed in (modifier already added).
+  function sendTyped() {
+    const total = parseInt(typed, 10)
+    if (!current || !Number.isFinite(total)) return
+    window.api.sync
+      .sendRollResult({
+        rollId: current.rollId, label: current.label, total, natural: 0,
+        modifier: modifierFor(character, current), dc: current.dc ?? null, kind: current.kind
+      })
+      .catch(() => {})
+    setRolled({ total, natural: 0 })
+    if (current.kind === 'initiative') saveInitiative(total)
+  }
+
+  function saveInitiative(total: number) {
+    window.api.character.save({ initiative: total }).then(onCharacter).catch(() => {})
   }
 
   function nextRequest() {
     setRolled(null)
+    setTyped('')
     setRequests((q) => q.slice(1))
   }
 
@@ -142,6 +163,16 @@ export function DmEventsHost({ character, onCharacter }: Props) {
                   ))}
                 </div>
                 <button className="btn-primary w-full text-base py-3" onClick={doRoll}>Roll d20</button>
+                <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); sendTyped() }}>
+                  <input
+                    className="input text-center"
+                    inputMode="numeric"
+                    placeholder="…or type your total"
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value.replace(/[^0-9-]/g, ''))}
+                  />
+                  <button type="submit" className="btn-ghost border !border-border" disabled={!typed}>Send</button>
+                </form>
                 <button className="text-[11px] text-slate-600 hover:text-slate-300" onClick={nextRequest}>Skip</button>
               </>
             )}

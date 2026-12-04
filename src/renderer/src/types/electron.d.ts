@@ -69,7 +69,7 @@ interface ElectronAPI {
   }
   sync: {
     connect: (address: string, code?: string) => Promise<{ ok: boolean; error?: string }>
-    sendRollResult: (payload: { rollId?: string; label: string; total: number; natural: number; modifier: number; dc?: number | null }) => Promise<void>
+    sendRollResult: (payload: { rollId?: string; label: string; total: number; natural: number; modifier: number; dc?: number | null; kind?: string }) => Promise<void>
     onDmEvent: (cb: (evt: DmEvent) => void) => () => void
     onCharacterChanged: (cb: (c: Character) => void) => () => void
     disconnect: () => Promise<void>
