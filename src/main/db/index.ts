@@ -383,4 +383,18 @@ function runMigrations(): void {
     add('dm_join_code', "TEXT NOT NULL DEFAULT ''")
     d.prepare('UPDATE schema_version SET version = 10').run()
   }
+
+  if (v < 11) {
+    // Handouts the DM sent, kept so players can reread them later.
+    d.exec(`
+      CREATE TABLE IF NOT EXISTS handouts (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL DEFAULT '',
+        text TEXT NOT NULL DEFAULT '',
+        image_data_url TEXT,
+        received_at INTEGER NOT NULL
+      )
+    `)
+    d.prepare('UPDATE schema_version SET version = 11').run()
+  }
 }

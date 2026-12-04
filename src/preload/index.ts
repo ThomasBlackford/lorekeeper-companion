@@ -1,6 +1,10 @@
 import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron'
 
 const api = {
+  handouts: {
+    list: () => ipcRenderer.invoke('handouts:list'),
+    delete: (id: string) => ipcRenderer.invoke('handouts:delete', id)
+  },
   character: {
     get: () => ipcRenderer.invoke('character:get'),
     save: (changes: Record<string, unknown>) => ipcRenderer.invoke('character:save', changes),

@@ -254,3 +254,12 @@ export interface DmEvent {
     | { cmd: 'stabilize' }
     | { cmd: 'drop_concentration' }
 }
+
+// A handout the DM sent, kept in the local database.
+export interface SavedHandout {
+  id: string
+  title: string
+  text: string
+  imageDataUrl: string | null
+  receivedAt: number
+}

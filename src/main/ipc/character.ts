@@ -416,6 +416,13 @@ export function registerCharacterHandlers(): void {
 
   ipcMain.handle('character:get', () => buildCharacter(getDb()))
 
+  ipcMain.handle('handouts:list', () =>
+    getDb().prepare('SELECT id, title, text, image_data_url AS imageDataUrl, received_at AS receivedAt FROM handouts ORDER BY received_at DESC').all()
+  )
+  ipcMain.handle('handouts:delete', (_e, id: string) => {
+    getDb().prepare('DELETE FROM handouts WHERE id = ?').run(id)
+  })
+
   ipcMain.handle('character:save', (_e, changes: Record<string, unknown>) => {
     const db = getDb()
     const existing = db.prepare('SELECT * FROM character WHERE id = ?').get(CHAR_ID) as CharacterRow
@@ -1056,9 +1063,16 @@ export function registerCharacterHandlers(): void {
           changed = true
           break
         }
+        case 'handout': {
+          db.prepare('INSERT INTO handouts (id, title, text, image_data_url, received_at) VALUES (?, ?, ?, ?, ?)').run(
+            uuidv4(), String(msg.title ?? 'Handout'), String(msg.text ?? ''),
+            typeof msg.imageDataUrl === 'string' ? msg.imageDataUrl : null, Date.now()
+          )
+          summary = String(msg.title ?? 'Handout')
+          break
+        }
         case 'roll_request':
         case 'turn':
-        case 'handout':
         case 'notice': {
           summary = typeof msg.text === 'string' ? msg.text : typeof msg.label === 'string' ? msg.label : String(msg.cmd)
           break

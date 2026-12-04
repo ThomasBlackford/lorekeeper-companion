@@ -1,9 +1,13 @@
 import type {
   Ability, Background, Character, CombatAction, Condition, Defense, DmReply,
-  InventoryItem, PartyChatMessage, Resource, SkillProficiencies, Spell, SyncStatus, DmEvent
+  InventoryItem, PartyChatMessage, Resource, SkillProficiencies, Spell, SyncStatus, DmEvent, SavedHandout
 } from './index'
 
 interface ElectronAPI {
+  handouts: {
+    list: () => Promise<SavedHandout[]>
+    delete: (id: string) => Promise<void>
+  }
   character: {
     get: () => Promise<Character>
     save: (

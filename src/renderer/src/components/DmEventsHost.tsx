@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Dices, Swords, ScrollText } from 'lucide-react'
 import type { AbilityScoreKey, Character, DmEvent } from '../types'
 import { ModalShell } from './ModalShell'
+import { HandoutsShelf } from './HandoutsShelf'
 import { useRolls } from '../contexts/RollContext'
 import { notifyInfo } from '../lib/notify'
 import { ABILITY_LABELS, SKILLS, abilityMod, fmtMod, saveModifier, skillModifier } from '../lib/dnd'
@@ -43,6 +44,7 @@ export function DmEventsHost({ character, onCharacter }: Props) {
   const [rolled, setRolled] = useState<{ total: number; natural: number } | null>(null)
   const [typed, setTyped] = useState('')
   const [handout, setHandout] = useState<Extract<DmEvent['cmd'], { cmd: 'handout' }> | null>(null)
+  const [handoutsVersion, setHandoutsVersion] = useState(0)
   const [turn, setTurn] = useState<{ state: 'your_turn' | 'up_next'; round: number } | null>(null)
   const turnTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const promptRef = useRef(rolls.promptConcentration)
@@ -65,6 +67,7 @@ export function DmEventsHost({ character, onCharacter }: Props) {
             break
           case 'handout':
             setHandout(cmd)
+            setHandoutsVersion((v) => v + 1)
             break
           case 'hp_delta':
             notifyInfo(evt.summary)
@@ -116,6 +119,7 @@ export function DmEventsHost({ character, onCharacter }: Props) {
 
   return (
     <>
+      <HandoutsShelf refreshKey={handoutsVersion} />
       {turn && (
         <div
           className={`fixed top-0 inset-x-0 z-[58] flex items-center justify-center gap-3 py-2.5 text-white animate-fade-in cursor-pointer ${
@@ -191,6 +195,7 @@ export function DmEventsHost({ character, onCharacter }: Props) {
             {handout.text && <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-wrap">{handout.text}</p>}
           </div>
           <div className="px-5 py-3 border-t border-border flex-shrink-0 flex justify-end">
+            <span className="text-[11px] text-slate-600 mr-auto self-center">Saved to your Handouts.</span>
             <button className="btn-primary text-sm" onClick={() => setHandout(null)}>Close</button>
           </div>
         </ModalShell>
